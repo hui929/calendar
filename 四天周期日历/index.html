@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>四天周期日历</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #f8fff8 0%, #f0f8f0 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .header {
+            background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+            color: white;
+            padding: 20px 15px;
+            text-align: center;
+            box-shadow: 0 2px 15px rgba(39, 174, 96, 0.3);
+        }
+        .header h1 { font-size: 22px; margin-bottom: 10px; }
+        .current-info { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+        .current-date { font-size: 15px; opacity: 0.95; }
+        .current-cycle {
+            font-size: 14px;
+            padding: 6px 16px;
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.25);
+            border-radius: 20px;
+        }
+        .main-content { flex: 1; padding: 20px 15px; }
+        .month-nav {
+            display: flex; align-items: center; justify-content: space-between;
+            background: white; padding: 15px; border-radius: 16px;
+            margin-bottom: 20px; box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        }
+        .month-nav h2 { font-size: 18px; text-align: center; flex: 1; }
+        .nav-btn {
+            background: #27ae60; color: white; border: none;
+            width: 36px; height: 36px; border-radius: 50%;
+            font-size: 20px; cursor: pointer;
+        }
+        .weekdays {
+            display: grid; grid-template-columns: repeat(7, 1fr);
+            text-align: center; font-weight: 600; color: #7f8c8d;
+            margin-bottom: 12px;
+        }
+        .calendar-grid {
+            display: grid; grid-template-columns: repeat(7, 1fr);
+            gap: 6px; margin-bottom: 25px;
+        }
+        .day {
+            aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
+            border-radius: 12px; font-size: 16px; cursor: pointer;
+            background: white; border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+        .day:hover { transform: translateY(-2px); box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        .day.today { border: 2px solid #e74c3c; background: rgba(231,76,60,0.1); }
+        .day.cycle-day-1 { background: #27ae60; color: white; }
+        .day.cycle-day-2 { background: #2ecc71; color: white; }
+        .day.cycle-day-3 { background: #58d68d; color: #333; }
+        .day.cycle-day-4 { background: #abebc6; color: #333; }
+        .cycle-indicator {
+            background: white; border-radius: 16px; padding: 20px;
+            margin-bottom: 20px; box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            text-align: center;
+        }
+        .cycle-dots { display: flex; justify-content: center; gap: 15px; margin-bottom: 12px; }
+        .dot { width: 20px; height: 20px; border-radius: 50%; cursor: pointer; }
+        .dot.day-1 { background: #27ae60; } .dot.day-2 { background: #2ecc71; }
+        .dot.day-3 { background: #58d68d; } .dot.day-4 { background: #abebc6; }
+        .footer {
+            background: white; border-top-left-radius: 24px; border-top-right-radius: 24px;
+            box-shadow: 0 -3px 15px rgba(0,0,0,0.08); padding: 25px 15px;
+        }
+        .date-input-group { display: flex; gap: 10px; margin-bottom: 15px; }
+        .date-input { flex: 1; padding: 12px 15px; border: 2px solid #dfe6e9; border-radius: 10px; }
+        .save-btn {
+            background: #27ae60; color: white; border: none; padding: 12px 20px;
+            border-radius: 10px; cursor: pointer; white-space: nowrap;
+        }
+        .action-buttons { display: flex; gap: 10px; margin-bottom: 25px; }
+        .action-btn { flex: 1; padding: 14px 0; border: none; border-radius: 10px; cursor: pointer; }
+        .today-btn { background: #e74c3c; color: white; }
+        .reset-btn { background: #f8f9fa; color: #7f8c8d; border: 2px solid #dfe6e9; }
+        @media (max-width: 480px) {
+            .date-input-group { flex-direction: column; }
+            .save-btn, .action-btn { width: 100%; }
+            .action-buttons { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>📅 四天周期日历</h1>
+            <div class="current-info">
+                <div id="current-date" class="current-date">2025年1月1日 星期三</div>
+                <div id="current-cycle" class="current-cycle">第一天 (周期第1天)</div>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <div class="month-nav">
+                <button id="prev-month" class="nav-btn">‹</button>
+                <h2 id="current-month">2025年1月</h2>
+                <button id="next-month" class="nav-btn">›</button>
+            </div>
+
+            <div class="weekdays">
+                <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
+            </div>
+
+            <div id="calendar-days" class="calendar-grid"></div>
+
+            <div class="cycle-indicator">
+                <div class="cycle-dots">
+                    <div class="dot day-1 active" data-day="1"></div>
+                    <div class="dot day-2" data-day="2"></div>
+                    <div class="dot day-3" data-day="3"></div>
+                    <div class="dot day-4" data-day="4"></div>
+                </div>
+                <div>第一天 &nbsp; 第二天 &nbsp; 第三天 &nbsp; 第四天</div>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <div style="text-align: center; margin-bottom: 20px;">
+                <h3>⚙️ 周期起始日期设置</h3>
+            </div>
+            <div class="date-input-group">
+                <input type="date" id="start-date" class="date-input" value="2025-01-01">
+                <button id="save-date" class="save-btn">设为第一天</button>
+            </div>
+            <div style="text-align: center; color: #666; margin-bottom: 20px;">
+                <p>设置四天周期的第一天</p>
+                <p id="cycle-info">当前周期：第1个周期 (起始于 2025年1月1日)</p>
+            </div>
+            <div class="action-buttons">
+                <button id="today-btn" class="action-btn today-btn">📍 今天</button>
+                <button id="reset-btn" class="action-btn reset-btn">🔄 重置</button>
+            </div>
+            <div style="text-align: center; margin-top: 20px; color: #27ae60; font-size: 14px;">
+                <p>💡 保存到手机主屏幕，像App一样使用</p>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // 四天周期日历
+        class FourDayCalendar {
+            constructor() {
+                this.currentDate = new Date();
+                this.startDate = new Date(2025, 0, 1); // 默认起始：2025-01-01
+                this.loadConfig();
+                this.init();
+            }
+
+            init() {
+                this.cacheElements();
+                this.bindEvents();
+                this.render();
+            }
+
+            cacheElements() {
+                this.currentDateEl = document.getElementById('current-date');
+                this.currentCycleEl = document.getElementById('current-cycle');
+                this.currentMonthEl = document.getElementById('current-month');
+                this.calendarDaysEl = document.getElementById('calendar-days');
+                this.cycleInfoEl = document.getElementById('cycle-info');
+                this.startDateInput = document.getElementById('start-date');
+            }
+
+            bindEvents() {
+                document.getElementById('prev-month').addEventListener('click', () => this.changeMonth(-1));
+                document.getElementById('next-month').addEventListener('click', () => this.changeMonth(1));
+                document.getElementById('today-btn').addEventListener('click', () => this.goToToday());
+                document.getElementById('reset-btn').addEventListener('click', () => this.resetSettings());
+                document.getElementById('save-date').addEventListener('click', () => this.saveStartDate());
+                
+                document.querySelectorAll('.dot').forEach(dot => {
+                    dot.addEventListener('click', (e) => this.highlightCycleDay(e.target.dataset.day));
+                });
+            }
+
+            loadConfig() {
+                try {
+                    const saved = localStorage.getItem('fourDayCalendar');
+                    if (saved) {
+                        const config = JSON.parse(saved);
+                        if (config.startDate) this.startDate = new Date(config.startDate);
+                    }
+                } catch(e) {}
+            }
+
+            saveConfig() {
+                localStorage.setItem('fourDayCalendar', JSON.stringify({
+                    startDate: this.startDate.toISOString().split('T')[0]
+                }));
+            }
+
+            getDayInCycle(date) {
+                const start = new Date(this.startDate);
+                start.setHours(0,0,0,0);
+                const current = new Date(date);
+                current.setHours(0,0,0,0);
+                const daysDiff = Math.max(0, Math.floor((current - start) / (1000*3600*24)));
+                return (daysDiff % 4) + 1;
+            }
+
+            getCycleNumber(date) {
+                const start = new Date(this.startDate);
+                start.setHours(0,0,0,0);
+                const current = new Date(date);
+                current.setHours(0,0,0,0);
+                const daysDiff = Math.max(0, Math.floor((current - start) / (1000*3600*24)));
+                return Math.floor(daysDiff / 4) + 1;
+            }
+
+            render() {
+                // 更新日期显示
+                const options = { year:'numeric', month:'long', day:'numeric', weekday:'long' };
+                this.currentDateEl.textContent = this.currentDate.toLocaleDateString('zh-CN', options);
+                
+                const cycleDay = this.getDayInCycle(this.currentDate);
+                this.currentCycleEl.textContent = `第${cycleDay}天`;
+                this.currentMonthEl.textContent = this.currentDate.toLocaleDateString('zh-CN', {year:'numeric', month:'long'});
+                
+                // 更新日历
+                this.updateCalendar();
+                
+                // 更新周期信息
+                this.cycleInfoEl.textContent = `当前周期：第${this.getCycleNumber(this.currentDate)}个周期 (起始于 ${this.startDate.toLocaleDateString('zh-CN')})`;
+                
+                // 更新起始日期输入
+                this.startDateInput.value = this.startDate.toISOString().split('T')[0];
+            }
+
+            updateCalendar() {
+                const year = this.currentDate.getFullYear();
+                const month = this.currentDate.getMonth();
+                const firstDay = new Date(year, month, 1);
+                const lastDay = new Date(year, month + 1, 0);
+                const firstDayIndex = firstDay.getDay();
+                const totalDays = lastDay.getDate();
+                
+                this.calendarDaysEl.innerHTML = '';
+                
+                // 上个月的空格
+                for (let i = 0; i < firstDayIndex; i++) {
+                    const day = document.createElement('div');
+                    day.className = 'day';
+                    day.style.opacity = '0.3';
+                    this.calendarDaysEl.appendChild(day);
+                }
+                
+                // 当前月的日期
+                const today = new Date();
+                today.setHours(0,0,0,0);
+                
+                for (let day = 1; day <= totalDays; day++) {
+                    const date = new Date(year, month, day);
+                    const dayEl = document.createElement('div');
+                    dayEl.className = 'day';
+                    dayEl.textContent = day;
+                    
+                    const cycleDay = this.getDayInCycle(date);
+                    dayEl.classList.add(`cycle-day-${cycleDay}`);
+                    
+                    if (date.getTime() === today.getTime()) {
+                        dayEl.classList.add('today');
+                    }
+                    
+                    dayEl.addEventListener('click', () => {
+                        this.currentDate = date;
+                        this.render();
+                    });
+                    
+                    this.calendarDaysEl.appendChild(dayEl);
+                }
+            }
+
+            changeMonth(delta) {
+                this.currentDate.setMonth(this.currentDate.getMonth() + delta);
+                this.render();
+            }
+
+            goToToday() {
+                this.currentDate = new Date();
+                this.render();
+            }
+
+            highlightCycleDay(dayNumber) {
+                document.querySelectorAll('.dot').forEach(dot => {
+                    dot.classList.toggle('active', dot.dataset.day === dayNumber);
+                });
+                
+                document.querySelectorAll('.day').forEach(day => {
+                    day.style.opacity = '1';
+                });
+                
+                document.querySelectorAll(`.day:not(.cycle-day-${dayNumber})`).forEach(day => {
+                    day.style.opacity = '0.3';
+                });
+            }
+
+            saveStartDate() {
+                const newDate = new Date(this.startDateInput.value);
+                if (!isNaN(newDate.getTime())) {
+                    this.startDate = newDate;
+                    this.saveConfig();
+                    this.render();
+                    alert('起始日期已保存！');
+                } else {
+                    alert('日期格式不正确');
+                }
+            }
+
+            resetSettings() {
+                if (confirm('重置为默认设置？')) {
+                    this.startDate = new Date(2025, 0, 1);
+                    localStorage.removeItem('fourDayCalendar');
+                    this.render();
+                    alert('已重置！');
+                }
+            }
+        }
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            new FourDayCalendar();
+        });
+    </script>
+</body>
+</html>
