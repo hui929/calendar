@@ -1,0 +1,90 @@
+📱 iPhone四天周期日历 - 专门优化版
+
+🎯 针对iPhone优化的特点：
+✅ 适配iPhone刘海屏
+✅ 适配Home Indicator安全区域
+✅ 触摸优化（防止误触）
+✅ 横屏支持
+✅ 暗色模式支持
+✅ PWA支持（可添加到主屏幕）
+✅ 触觉反馈（如果支持）
+
+🚀 部署方案选择：
+
+方案1：GitHub Pages（再试一次）
+1. 访问：https://github.com/hui929/duty-calendar
+2. 删除所有现有文件
+3. 上传 "移动端日历" 文件夹里的 index.html
+4. Settings → Pages → Branch: main, Folder: /root
+5. 等待2分钟
+6. 访问：https://hui929.github.io/duty-calendar/
+
+方案2：Netlify（推荐，针对移动端优化）
+1. 访问：https://app.netlify.com
+2. 用GitHub账号登录
+3. 点击"New site from Git"
+4. 选择GitHub → duty-calendar仓库
+5. 点击"Deploy site"
+6. 获得链接：https://xxxxxx.netlify.app
+
+方案3：Vercel（重新尝试）
+如果上次Vercel打不开，可能是配置问题：
+1. 用新版本重新部署
+2. 确保开启了移动端优化
+
+📱 iPhone使用步骤：
+
+第一步：在iPhone上访问链接
+1. 打开Safari浏览器
+2. 输入部署后的链接
+3. 等待页面加载完成
+
+第二步：添加到主屏幕
+1. 点击底部分享按钮（⬆️图标）
+2. 滑动找到"添加到主屏幕"
+3. 点击"添加"
+4. 输入名称"四天日历"
+
+第三步：像App一样使用
+1. 在主屏幕找到图标
+2. 点击打开，全屏运行
+3. 无浏览器地址栏
+
+🔧 如果还是打不开：
+
+问题排查：
+1. 检查链接是否正确（HTTPS）
+2. 清除Safari缓存：设置→Safari→清除历史记录和网站数据
+3. 重启iPhone
+4. 换个网络环境测试
+
+💡 备用方案：
+如果所有网页部署都不行：
+
+方案A：通过iCloud
+1. 将index.html上传到iCloud Drive
+2. 在iPhone的"文件"App中找到
+3. 点击"分享"→"在Safari中打开"
+4. 添加到主屏幕
+
+方案B：通过微信
+1. 将代码复制到记事本
+2. 发送给自己
+3. 在微信中长按→"在Safari中打开"
+4. 添加到主屏幕
+
+🎨 功能验证：
+打开后应该看到：
+✅ 绿色渐变四天日历
+✅ 适配iPhone屏幕
+✅ 触摸操作流畅
+✅ 可以设置起始日期
+✅ 可以添加到主屏幕
+
+📞 技术支持：
+如果部署后还是有问题，请：
+1. 截图错误信息
+2. 告诉我具体哪一步失败
+3. 我帮你诊断具体问题
+
+这个版本专门为iPhone优化，应该能在Safari中正常打开并添加到主屏幕！
